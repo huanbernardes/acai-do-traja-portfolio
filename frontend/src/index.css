@@ -1,0 +1,820 @@
+@import "tailwindcss";
+
+/* Identidade: roxo do açaí, magenta do logotipo e o creme do fundo do logo. */
+@theme {
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Nunito Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-acai-950: #1d0930;
+  --color-acai-900: #2c0f42;
+  --color-acai-800: #42105a;
+  --color-acai-700: #5b1d7a;
+  --color-acai-300: #c9a8dc;
+  --color-acai-100: #ecdff3;
+  --color-acai-50: #f7f1fa;
+
+  --color-pitanga-700: #96005f;
+  --color-pitanga-600: #b0006f;
+  --color-pitanga-500: #d72a88;
+  --color-pitanga-300: #f08cbd;
+  --color-pitanga-100: #fde1ef;
+
+  --color-creme-50: #fffaf0;
+  --color-creme-100: #fff3d6;
+  --color-creme-200: #f5e2b3;
+  --color-creme-300: #e9cf8a;
+
+  --color-kiwi-700: #2f7d1c;
+  --color-kiwi-500: #67c849;
+  --color-kiwi-100: #dff5d6;
+
+  --color-papel: #fbf8fc;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-papel font-sans text-acai-950 antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-pitanga-500);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  /* Impede a página de rolar por trás de um modal aberto. */
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-extrabold transition-colors select-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-acai-800 text-white hover:bg-acai-700;
+  }
+  .btn-cta {
+    @apply bg-pitanga-600 text-white hover:bg-pitanga-700;
+  }
+  .btn-creme {
+    @apply bg-creme-100 text-acai-900 hover:bg-creme-200;
+  }
+  .btn-ghost {
+    @apply border border-acai-800/25 bg-white text-acai-800 hover:bg-acai-50;
+  }
+  .btn-ghost-escuro {
+    @apply border border-white/30 text-white hover:bg-white/10;
+  }
+  .btn-perigo {
+    @apply border border-red-300 bg-white text-red-700 hover:bg-red-50;
+  }
+  .btn-sm {
+    @apply px-3 py-2 text-xs;
+  }
+  .btn-lg {
+    @apply px-6 py-4 text-base;
+  }
+
+  .campo {
+    @apply w-full rounded-xl border border-acai-800/25 bg-white px-3.5 py-3 text-base text-acai-950 placeholder:text-acai-950/40 focus:border-pitanga-600 focus:ring-2 focus:ring-pitanga-600/25 focus:outline-none aria-[invalid=true]:border-red-600;
+  }
+  .rotulo {
+    @apply mb-1.5 block text-sm font-bold text-acai-900;
+  }
+  .erro-campo {
+    @apply mt-1.5 text-sm font-semibold text-red-700;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-acai-800/25 bg-white px-3.5 py-2 text-sm font-bold text-acai-900 transition-colors hover:border-pitanga-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-acai-800/25 aria-pressed:border-acai-800 aria-pressed:bg-acai-800 aria-pressed:text-white;
+  }
+
+  .selo {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold;
+  }
+
+  /* Cartão de comanda com acabamento liso e consistente em qualquer resolução. */
+  .comanda {
+    position: relative;
+    background: var(--color-creme-50);
+    border: 1px solid var(--color-creme-200);
+    border-radius: 1rem;
+  }
+  /* No checkout, a comanda faz parte do mesmo painel de cupom, totais e confirmação. */
+  .checkout-resumo .comanda {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .tracejado {
+    border-top: 1.5px dashed color-mix(in srgb, var(--color-acai-800) 25%, transparent);
+  }
+
+  .modal-painel {
+    animation: painel-entra 0.22s ease-out;
+  }
+  .toast {
+    animation: painel-entra 0.2s ease-out;
+  }
+  .pulsa {
+    animation: pulsa 1.4s ease-in-out infinite;
+  }
+  .esqueleto {
+    @apply animate-pulse rounded-xl bg-acai-100;
+  }
+}
+
+@keyframes painel-entra {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pulsa {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-pitanga-500) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+/* Home: movimento inspirado nas camadas e na textura do açaí. */
+.hero-traja {
+  background:
+    radial-gradient(circle at 82% 18%, color-mix(in srgb, var(--color-pitanga-500) 28%, transparent) 0, transparent 24rem),
+    linear-gradient(135deg, var(--color-acai-950), var(--color-acai-900) 58%, #4b145f);
+}
+
+.hero-traja__luz {
+  position: absolute;
+  inset: -45% -20% auto auto;
+  width: 48rem;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.1), transparent 66%);
+  animation: hero-respira 7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.hero-traja__graos {
+  position: absolute;
+  inset: 0;
+  opacity: 0.28;
+  background-image:
+    radial-gradient(circle at 12% 24%, var(--color-pitanga-300) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 88% 68%, var(--color-creme-200) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 66% 12%, var(--color-pitanga-500) 0 1.5px, transparent 2px);
+  background-size: 9rem 9rem, 12rem 12rem, 7rem 7rem;
+  animation: hero-graos 18s linear infinite;
+  pointer-events: none;
+}
+
+.hero-traja header,
+.hero-traja__texto,
+.hero-traja__visual {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-traja header { animation: hero-entra 0.55s ease-out both; }
+.hero-traja__texto { animation: hero-entra 0.7s 0.08s ease-out both; }
+.hero-traja__visual { animation: hero-entra-direita 0.8s 0.16s ease-out both; }
+.hero-traja__acoes { animation: hero-entra 0.65s 0.28s ease-out both; }
+
+.hero-traja__cidade {
+  display: inline-flex;
+  align-items: center;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero-traja__destaque {
+  position: relative;
+  display: inline-block;
+  color: var(--color-creme-100);
+}
+
+.hero-traja__destaque::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -0.08em;
+  bottom: 0.04em;
+  left: -0.08em;
+  height: 0.22em;
+  border-radius: 999px;
+  background: var(--color-pitanga-500);
+  transform: rotate(-1.5deg) scaleX(0);
+  transform-origin: left;
+  animation: hero-risco 0.65s 0.75s cubic-bezier(.2,.8,.2,1) forwards;
+}
+
+.hero-traja__logo {
+  animation: hero-logo 5s ease-in-out infinite;
+}
+
+.hero-traja__comanda {
+  filter: drop-shadow(0 1.35rem 1.4rem rgb(13 2 25 / 0.28));
+  animation: hero-comanda 6s 0.5s ease-in-out infinite;
+}
+
+.hero-traja__selo {
+  position: absolute;
+  z-index: 20;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 999px;
+  padding: 0.45rem 0.75rem;
+  background: rgb(255 255 255 / 0.13);
+  box-shadow: 0 0.6rem 1.4rem rgb(13 2 25 / 0.2);
+  color: white;
+  font-size: 0.72rem;
+  font-weight: 800;
+  backdrop-filter: blur(8px);
+}
+
+.hero-traja__selo--acai {
+  top: 4.25rem;
+  right: -0.5rem;
+  animation: hero-selo 4.5s ease-in-out infinite;
+}
+
+.hero-traja__selo--feito {
+  right: 1.25rem;
+  bottom: -2rem;
+  border-color: color-mix(in srgb, var(--color-pitanga-300) 70%, white);
+  background: color-mix(in srgb, var(--color-pitanga-600) 88%, transparent);
+  animation: hero-selo 5s 0.8s ease-in-out infinite reverse;
+}
+
+.hero-traja__onda {
+  position: absolute;
+  right: -2%;
+  bottom: -1px;
+  left: -2%;
+  height: 1.5rem;
+  background: var(--color-papel);
+  clip-path: polygon(0 70%, 8% 54%, 17% 72%, 29% 42%, 40% 66%, 52% 36%, 64% 62%, 76% 40%, 88% 67%, 100% 48%, 100% 100%, 0 100%);
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(.2,.8,.2,1);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* A área clara da vitrine mantém o centro livre para os produtos. */
+.vitrine-inicial {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.vitrine-inicial > section {
+  position: relative;
+}
+
+.vitrine-inicial__decoracao {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--color-acai-700);
+  background-image:
+    radial-gradient(circle, rgb(91 29 122 / 0.12) 1.2px, transparent 1.8px),
+    radial-gradient(circle, rgb(176 0 111 / 0.10) 1.5px, transparent 2px);
+  background-size: 97px 103px, 139px 157px;
+  background-position: 22px 37px, 62px 10px;
+}
+
+.vitrine-inicial__fruta {
+  position: absolute;
+  width: clamp(80px, 10vw, 144px);
+  height: auto;
+  opacity: 0.12;
+  animation: vitrine-acomoda 4.5s ease-out both;
+}
+
+.vitrine-inicial__fruta--cereja {
+  top: 40px;
+  right: max(6%, calc((100% - 1050px) / 2));
+  rotate: 18deg;
+}
+
+.vitrine-inicial__fruta--tigela {
+  bottom: 18px;
+  left: max(8px, calc((100% - 1390px) / 2));
+  rotate: -16deg;
+  opacity: 0.09;
+}
+
+.vitrine-inicial__sementes {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  border: 1px solid rgb(176 0 111 / 0.12);
+  border-radius: 50%;
+  box-shadow: 20px 16px 0 -17px rgb(91 29 122 / 0.14), -16px 28px 0 -21px rgb(176 0 111 / 0.20);
+}
+
+.vitrine-inicial__sementes--esquerda { left: 3%; top: 28%; }
+.vitrine-inicial__sementes--direita { right: 3%; bottom: 15%; }
+
+@keyframes vitrine-acomoda {
+  from { opacity: 0; transform: translateY(14px) rotate(-8deg); }
+  to { transform: translateY(0) rotate(0deg); }
+}
+
+@media (max-width: 639px) {
+  .vitrine-inicial__decoracao { background-size: 117px 123px, 159px 177px; }
+  .vitrine-inicial__fruta--cereja { right: -20px; top: 15px; opacity: 0.08; }
+  .vitrine-inicial__fruta--tigela { left: -30px; }
+  .vitrine-inicial__sementes { display: none; }
+}
+
+.oferta-card::after,
+.categoria-card::after {
+  content: "";
+  position: absolute;
+  inset: -70% auto -70% -45%;
+  width: 28%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.2), transparent);
+  transform: rotate(18deg) translateX(-220%);
+  transition: transform 0.75s ease;
+  pointer-events: none;
+}
+
+.oferta-card:hover::after,
+.categoria-card:hover::after {
+  transform: rotate(18deg) translateX(650%);
+}
+
+.categoria-card {
+  transform-origin: 50% 85%;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.categoria-card:hover {
+  transform: translateY(-0.35rem) rotate(-0.5deg);
+  box-shadow: 0 1.3rem 2rem rgb(44 15 66 / 0.2);
+}
+
+.hero-traja .btn {
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hero-traja .btn:hover { transform: translateY(-2px); }
+
+@keyframes hero-entra {
+  from { opacity: 0; transform: translateY(1.2rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hero-entra-direita {
+  from { opacity: 0; transform: translate(1.5rem, 0.75rem) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hero-respira {
+  0%, 100% { transform: scale(0.92); opacity: 0.65; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes hero-graos {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 9rem 9rem, -12rem 12rem, 7rem -7rem; }
+}
+
+@keyframes hero-risco { to { transform: rotate(-1.5deg) scaleX(1); } }
+
+@keyframes hero-logo {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -0.45rem; rotate: 2deg; }
+}
+
+@keyframes hero-comanda {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 0.3rem; }
+}
+
+@keyframes hero-selo {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -0.4rem; }
+}
+
+@media (max-width: 420px) {
+  .hero-traja__selo--acai { right: 0; }
+  .hero-traja__selo--feito { right: 0.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1; transform: none; }
+}
+
+/* Cardápio: uma bancada de montagem viva, mantendo a compra rápida e legível. */
+.cardapio-page {
+  background:
+    radial-gradient(circle at 8% 12rem, color-mix(in srgb, var(--color-pitanga-100) 58%, transparent), transparent 22rem),
+    radial-gradient(circle at 92% 46rem, color-mix(in srgb, var(--color-creme-200) 42%, transparent), transparent 25rem),
+    var(--color-papel);
+}
+
+.cardapio-header {
+  background:
+    linear-gradient(90deg, transparent, rgb(255 255 255 / 0.045) 45%, transparent 70%),
+    var(--color-acai-900);
+  background-size: 220% 100%, auto;
+  animation: cardapio-header-luz 8s linear infinite;
+}
+
+.cardapio-passos {
+  position: relative;
+  background: linear-gradient(115deg, white, color-mix(in srgb, var(--color-creme-100) 58%, white));
+  animation: cardapio-entra 0.6s 0.18s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.cardapio-passos::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.2rem;
+  background: linear-gradient(90deg, var(--color-acai-800), var(--color-pitanga-500), var(--color-creme-400));
+}
+
+.cardapio-passo + .cardapio-passo { border-left: 1px solid color-mix(in srgb, var(--color-acai-800) 10%, transparent); }
+
+.cardapio-passo__icone {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-acai-800) 8%, transparent);
+  transition: transform 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+}
+
+.cardapio-passo:hover .cardapio-passo__icone {
+  transform: translateY(-0.16rem) rotate(-4deg);
+  background: var(--color-pitanga-100);
+  color: var(--color-pitanga-700);
+}
+
+.cardapio-nav {
+  position: sticky;
+  top: 3.875rem;
+  z-index: 15;
+  margin-inline: -0.5rem;
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-acai-800) 8%, transparent);
+  background: color-mix(in srgb, var(--color-papel) 90%, transparent);
+  box-shadow: 0 0.65rem 1.1rem rgb(44 15 66 / 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  scrollbar-width: none;
+  animation: cardapio-entra 0.55s 0.28s ease-out both;
+}
+
+.cardapio-nav::-webkit-scrollbar { display: none; }
+
+.cardapio-ofertas {
+  animation: cardapio-entra 0.6s 0.26s ease-out both;
+}
+
+.cardapio-ofertas__trilho {
+  display: grid;
+  grid-auto-columns: min(85vw, 22rem);
+  grid-auto-flow: column;
+  gap: 0.8rem;
+  overflow-x: auto;
+  padding: 0.1rem 0 0.75rem;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-acai-300) transparent;
+}
+
+.cardapio-oferta {
+  scroll-snap-align: start;
+  background: var(--color-acai-900);
+  min-height: 10.5rem;
+  transition: transform 0.3s cubic-bezier(.2,.8,.2,1), box-shadow 0.3s ease;
+}
+
+.cardapio-oferta:hover {
+  transform: translateY(-0.25rem);
+  box-shadow: 0 1.15rem 2rem rgb(44 15 66 / 0.2);
+}
+
+.cardapio-oferta > img { transition: transform 0.55s cubic-bezier(.2,.8,.2,1); }
+.cardapio-oferta:hover > img { transform: scale(1.045); }
+
+@media (min-width: 640px) {
+  .cardapio-ofertas__trilho {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    padding-bottom: 0;
+  }
+}
+
+.cardapio-nav__chip {
+  animation: cardapio-chip-entra 0.45s calc(0.32s + var(--chip-index) * 0.06s) ease-out both;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cardapio-nav__chip:hover {
+  transform: translateY(-2px);
+  background: var(--color-acai-800);
+  color: white;
+  box-shadow: 0 0.6rem 1rem rgb(44 15 66 / 0.15);
+}
+
+.cardapio-secao {
+  animation: cardapio-produto-entra 0.55s calc(0.38s + var(--secao-index) * 0.08s) ease-out both;
+}
+
+.cardapio-secao__numero {
+  display: grid;
+  width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-pitanga-100);
+}
+
+.produto-card {
+  transform-origin: 50% 90%;
+  transition: transform 0.3s cubic-bezier(.2,.8,.2,1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.cardapio-secao .produto-card {
+  animation: cardapio-produto-entra 0.48s calc(var(--produto-index) * 0.055s) ease-out both;
+}
+
+.produto-card--disponivel:hover {
+  transform: translateY(-0.35rem) rotate(-0.18deg);
+  border-color: color-mix(in srgb, var(--color-pitanga-500) 35%, transparent);
+  box-shadow: 0 1.1rem 2rem rgb(44 15 66 / 0.14);
+}
+
+.produto-card__imagem { transition: transform 0.45s cubic-bezier(.2,.8,.2,1), filter 0.3s ease; }
+.produto-card--disponivel:hover .produto-card__imagem { transform: scale(1.045); }
+
+.produto-card__adicionar {
+  transition: transform 0.25s ease, color 0.2s ease, background-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.produto-card--disponivel:hover .produto-card__adicionar {
+  transform: rotate(90deg) scale(1.08);
+  box-shadow: 0 0.45rem 0.9rem rgb(176 0 111 / 0.25);
+}
+
+.cardapio-comanda {
+  animation: cardapio-comanda-entra 0.7s 0.22s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.cardapio-comanda .comanda {
+  overflow: hidden;
+  box-shadow: 0 1.1rem 2.5rem rgb(44 15 66 / 0.12);
+}
+
+.cardapio-comanda .comanda::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0.22rem;
+  background: linear-gradient(90deg, var(--color-pitanga-500), var(--color-acai-800), var(--color-creme-300));
+}
+
+.cardapio-carrinho-mobile {
+  animation: cardapio-carrinho-entra 0.38s cubic-bezier(.2,.8,.2,1) both;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.cardapio-carrinho-mobile:active { transform: scale(0.985); }
+
+@keyframes cardapio-header-luz {
+  from { background-position: 180% 0, 0 0; }
+  to { background-position: -120% 0, 0 0; }
+}
+
+@keyframes cardapio-entra {
+  from { opacity: 0; transform: translateY(1rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cardapio-chip-entra {
+  from { opacity: 0; transform: translateX(-0.6rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cardapio-produto-entra {
+  from { opacity: 0; transform: translateY(0.8rem) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cardapio-comanda-entra {
+  from { opacity: 0; transform: translateX(1.2rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cardapio-carrinho-entra {
+  from { opacity: 0; transform: translateY(1.5rem) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 639px) {
+  .cardapio-passo__icone { width: 1.8rem; height: 1.8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardapio-secao,
+  .produto-card { opacity: 1; transform: none; }
+}
+
+/* A comanda existe no DOM para a impressão, mas não interfere no painel em tela. */
+.comanda-impressao {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 4mm;
+  }
+
+  html,
+  body {
+    width: 72mm !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body > * {
+    display: none !important;
+  }
+
+  body > .comanda-impressao {
+    display: block !important;
+    position: static !important;
+    width: 72mm;
+    color: #000 !important;
+    background: #fff;
+    font: 500 10pt/1.35 Arial, Helvetica, sans-serif;
+    font-synthesis: weight;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .comanda-impressao * {
+    box-sizing: border-box;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .comanda-impressao h1 {
+    margin: 0;
+    font: 800 15pt/1.2 Arial, Helvetica, sans-serif;
+  }
+
+  .comanda-impressao strong {
+    font-weight: 800;
+  }
+
+  body > .comanda-impressao .comanda-impressao__logo {
+    display: block !important;
+    width: 13mm;
+    height: 13mm;
+    margin: 0 auto 1mm;
+    object-fit: contain;
+  }
+
+  .comanda-impressao p {
+    margin: 1mm 0;
+    overflow-wrap: anywhere;
+  }
+
+  .comanda-impressao__centro {
+    text-align: center;
+  }
+
+  .comanda-impressao__fiscal {
+    font-size: 7.5pt;
+  }
+
+  .comanda-impressao__pedido {
+    margin: 3mm 0;
+    padding: 2mm 0;
+    border-block: 2px solid #000;
+    break-inside: avoid;
+  }
+
+  .comanda-impressao__pedido > strong:first-child {
+    font-size: 19pt;
+  }
+
+  .comanda-impressao__entrega {
+    display: block;
+    margin-top: 2mm;
+    font-size: 12pt;
+    text-transform: uppercase;
+  }
+
+  .comanda-impressao__rotulo {
+    font-size: 8pt;
+    font-weight: 700;
+  }
+
+  .comanda-impressao__cliente {
+    font-size: 12pt;
+    font-weight: 700;
+  }
+
+  .comanda-impressao__destaque {
+    padding: 1.5mm;
+    border: 1px solid #000;
+  }
+
+  .comanda-impressao__separador {
+    margin: 3mm 0;
+    border-top: 1px dashed #000;
+  }
+
+  .comanda-impressao__linha {
+    display: flex;
+    justify-content: space-between;
+    gap: 3mm;
+    align-items: baseline;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .comanda-impressao__linha > :last-child {
+    flex: none;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .comanda-impressao__linha--item > :first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+  }
+
+  .comanda-impressao__linha--item > :last-child {
+    margin-left: 4mm;
+    white-space: nowrap;
+  }
+
+  .comanda-impressao__item {
+    padding: 2.5mm 0;
+    border-top: 1px dashed #000;
+    break-inside: avoid;
+  }
+
+  .comanda-impressao__total {
+    border-block: 2px solid #000;
+    padding: 2mm 0;
+    margin-bottom: 2mm;
+    font-size: 15pt;
+  }
+
+  .comanda-impressao__metadados p {
+    margin: 1mm 0;
+    font-size: 9pt;
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Açaí do Traja",
+  "short_name": "Açaí do Traja",
+  "description": "Monte seu açaí sem cadastro e receba em casa ou retire no balcão.",
+  "lang": "pt-BR",
+  "start_url": "/pedir",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#2c0f42",
+  "theme_color": "#2c0f42",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
